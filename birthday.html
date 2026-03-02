@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy Birthday Yaggu!</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Baloo+2:wght@600&display=swap" rel="stylesheet">
+
+<style>
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  background: linear-gradient(#b7e4c7, #fefae0);
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: 'Baloo 2', cursive;
+}
+
+/* Meadow */
+.meadow {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 35%;
+  background: linear-gradient(#52b788, #2d6a4f);
+}
+
+/* Egg */
+.egg-container {
+  position: relative;
+  z-index: 3;
+  cursor: pointer;
+}
+
+.egg {
+  width: 55px;
+  height: 75px;
+  background: #fff;
+  border-radius: 50% 50% 45% 45%;
+  box-shadow: inset -6px -8px 0 rgba(0,0,0,0.05);
+  transition: transform 0.6s ease, opacity 0.4s ease;
+}
+
+.egg.grow {
+  transform: scale(2.2);
+}
+
+.egg.crack::after {
+  content: '';
+  position: absolute;
+  top: 40%;
+  left: 10%;
+  width: 80%;
+  height: 2px;
+  background: #666;
+  box-shadow: 0 8px #666, 0 16px #666;
+  transform: rotate(-6deg);
+}
+
+.egg.hatch {
+  opacity: 0;
+  transform: scale(2.2) translateY(60px);
+}
+
+/* Chick */
+.chick {
+  position: absolute;
+  bottom: 22%;
+  width: 180px;
+  height: 180px;
+  background: #ffd166;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: scale(0);
+  transition: transform 0.8s cubic-bezier(.2,1.4,.4,1);
+  z-index: 4;
+}
+
+.chick.show {
+  transform: scale(1);
+  animation: bob 2.8s ease-in-out infinite;
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-10px) scale(1); }
+}
+
+/* Party Hat */
+.party-hat {
+  position: absolute;
+  top: -55px;
+  width: 0;
+  height: 0;
+  border-left: 35px solid transparent;
+  border-right: 35px solid transparent;
+  border-bottom: 55px solid #ef476f;
+}
+
+.party-hat::after {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: -8px;
+  width: 16px;
+  height: 16px;
+  background: #ffd166;
+  border-radius: 50%;
+}
+
+/* Face */
+.face-frame {
+  width: 95px;
+  height: 120px;
+  background: #fff;
+  border-radius: 50% / 60%;
+  overflow: hidden;
+  margin-top: 40px;
+  border: 4px solid #fcbf49;
+}
+
+.face-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+/* Banner */
+.banner {
+  position: absolute;
+  top: 40px;
+  display: flex;
+  gap: 8px;
+  z-index: 5;
+}
+
+.letter {
+  background: #ffadad;
+  padding: 12px 14px;
+  border-radius: 6px;
+  font-family: 'Lilita One', cursive;
+  font-size: 26px;
+  transform: translateY(-120px);
+  opacity: 0;
+  animation: drop 0.6s forwards;
+}
+
+@keyframes drop {
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Confetti */
+canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="confetti"></canvas>
+
+<div class="banner" id="banner"></div>
+
+<div class="egg-container">
+  <div class="egg" id="egg"></div>
+</div>
+
+<div class="chick" id="chick">
+  <div class="party-hat"></div>
+  <div class="face-frame">
+    <img src="yaggu.jpg" alt="Yaggu">
+  </div>
+</div>
+
+<div class="meadow"></div>
+
+<script>
+const egg = document.getElementById('egg');
+const chick = document.getElementById('chick');
+const banner = document.getElementById('banner');
+const canvas = document.getElementById('confetti');
+const ctx = canvas.getContext('2d');
+
+let stage = 0;
+const text = "Happy Birthday Yaggu!";
+
+egg.addEventListener('click', () => {
+  stage++;
+
+  if (stage === 1) egg.classList.add('grow');
+  if (stage === 2) egg.classList.add('crack');
+  if (stage === 3) {
+    egg.classList.add('hatch');
+    setTimeout(() => {
+      chick.classList.add('show');
+      showBanner();
+      startConfetti();
+    }, 500);
+  }
+});
+
+function showBanner() {
+  banner.innerHTML = '';
+  [...text].forEach((char, i) => {
+    const span = document.createElement('div');
+    span.className = 'letter';
+    span.style.animationDelay = `${i * 0.08}s`;
+    span.textContent = char === ' ' ? '⠀' : char;
+    banner.appendChild(span);
+  });
+}
+
+/* Confetti */
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let confetti = [];
+
+function startConfetti() {
+  for (let i = 0; i < 120; i++) {
+    confetti.push({
+      x: Math.random() * canvas.width,
+      y: -20,
+      r: Math.random() * 6 + 4,
+      d: Math.random() * 20,
+      color: `hsl(${Math.random() * 360}, 80%, 60%)`
+    });
+  }
+  animateConfetti();
+}
+
+function animateConfetti() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  confetti.forEach((c, i) => {
+    ctx.beginPath();
+    ctx.fillStyle = c.color;
+    ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+    ctx.fill();
+    c.y += Math.cos(c.d) + 3;
+    c.x += Math.sin(c.d);
+    if (c.y > canvas.height) confetti.splice(i, 1);
+  });
+  if (confetti.length) requestAnimationFrame(animateConfetti);
+}
+</script>
+
+</body>
+</html>
